@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Review queue</h1>
+
+<h2>Pending ({{ pending|length }})</h2>
+{% for s in pending %}
+  <div class="card">
+    <p><strong>#{{ s.pk }}</strong> &middot; {{ s.submitted_by|default:"[deleted user]" }} &middot; <span class="muted">{{ s.submitted_at }}</span></p>
+    <p>{{ s.description|truncatechars:240 }}</p>
+    <p><a href="{% url 'submittals:review_detail' s.pk %}">Process &rarr;</a></p>
+  </div>
+{% empty %}
+  <p class="muted">No pending submissions.</p>
+{% endfor %}
+
+<h2>Recently processed</h2>
+{% for s in processed %}
+  <div class="card">
+    <p>
+      <strong>#{{ s.pk }}</strong> &middot;
+      processed by {{ s.processed_by|default:"[deleted user]" }} &middot;
+      <span class="muted">{{ s.processed_at }}</span>
+    </p>
+    <p class="muted">Modelfile: {{ s.modelfile.file_name|default:"[deleted]" }}</p>
+    <p><a href="{% url 'submittals:review_detail' s.pk %}">View &rarr;</a></p>
+  </div>
+{% empty %}
+  <p class="muted">Nothing processed yet.</p>
+{% endfor %}
+{% endblock %}

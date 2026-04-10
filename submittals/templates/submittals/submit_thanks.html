@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Submission received</h1>
+<div class="card">
+  <p>Submission <strong>#{{ submission.pk }}</strong> is pending review.</p>
+  <p class="muted">Submitted by {{ submission.submitted_by }} at {{ submission.submitted_at }}</p>
+</div>
+<p>
+  <a href="{% url 'submittals:submit' %}">Submit another</a> &middot;
+  <a href="{% url 'submittals:review_list' %}">Go to review queue</a>
+</p>
+{% endblock %}

@@ -1,0 +1,67 @@
+# Single compose file for every environment.
+# Environment differences live in .env (see .env.example).
+# Do NOT create docker-compose.dev.yml / docker-compose.prod.yml.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-concession}
+      POSTGRES_USER: ${POSTGRES_USER:-concession}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-concession}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-concession}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    # Intentionally NOT publishing 11434 to the host — other projects on
+    # pacsdocker already run Ollama, so keep ours internal to this compose
+    # network only.
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  web:
+    build: .
+    # Host port 1340 -> container port 8000. Bind to 0.0.0.0 so it is
+    # reachable from other hosts (pacsdocker / 10.22.1.31), not just the
+    # Docker host.
+    ports:
+      - "1340:8000"
+    environment:
+      DEBUG: ${DEBUG:-0}
+      SECRET_KEY: ${SECRET_KEY:-dev-insecure-change-me}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:1340,http://127.0.0.1:1340}
+      DATABASE_URL: postgres://${POSTGRES_USER:-concession}:${POSTGRES_PASSWORD:-concession}@db:5432/${POSTGRES_DB:-concession}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      OLLAMA_BASE_MODEL: ${OLLAMA_BASE_MODEL:-qwen2.5:3b}
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-admin}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-piedmont}
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-admin@example.com}
+    volumes:
+      - .:/app
+      - static_files:/app/staticfiles
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  ollama_data:
+  static_files:

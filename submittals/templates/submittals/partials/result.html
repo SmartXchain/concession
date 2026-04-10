@@ -1,0 +1,18 @@
+<div class="card">
+  <p>
+    <strong>Processed by:</strong> {{ submission.processed_by|default:"[deleted user]" }}
+    &middot; <span class="muted">{{ submission.processed_at }}</span>
+  </p>
+  <p>
+    <strong>Modelfile:</strong>
+    {{ submission.modelfile.file_name|default:"[deleted]" }}
+  </p>
+  {% if submission.system_snapshot %}
+    <p><strong>System prompt at time of processing:</strong></p>
+    <div class="response">{{ submission.system_snapshot }}</div>
+  {% else %}
+    <p class="muted">No SYSTEM prompt — base model default behavior.</p>
+  {% endif %}
+  <p><strong>Response:</strong></p>
+  <div class="response">{{ submission.response }}</div>
+</div>

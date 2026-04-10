@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Submit a concession request</h1>
+<p class="muted">Describe the problem in your own words. It will be queued for review and processed with a Modelfile chosen by the reviewer.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Submit</button>
+</form>
+{% endblock %}

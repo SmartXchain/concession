@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{% url 'submittals:review_list' %}">&larr; Back to queue</a></p>
+
+<h1>Submission #{{ submission.pk }}</h1>
+
+<div class="card">
+  <p>
+    <strong>Submitted by:</strong> {{ submission.submitted_by|default:"[deleted user]" }}
+    &middot; <span class="muted">{{ submission.submitted_at }}</span>
+  </p>
+  <p><strong>Description:</strong></p>
+  <div class="response">{{ submission.description }}</div>
+</div>
+
+{% if submission.is_processed %}
+  <h2>Response</h2>
+  {% include "submittals/partials/result.html" %}
+{% else %}
+  <h2>Process with a Modelfile</h2>
+  <p class="muted">Pick the Modelfile that matches this customer's tone and required output shape. First runs can take 30–120 seconds on CPU.</p>
+  <form method="post"
+        hx-post="{% url 'submittals:review_detail' submission.pk %}"
+        hx-target="#result"
+        hx-swap="innerHTML"
+        hx-indicator="#spinner">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Run</button>
+    <span id="spinner" class="muted htmx-indicator"> &middot; generating…</span>
+  </form>
+  <div id="result" style="margin-top: 1em;"></div>
+{% endif %}
+{% endblock %}
